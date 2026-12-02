@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8e8ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Moje 21 Dni">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Moje 21 Dni</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#392d35;background:#fff8fb}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);max-width:620px;margin-inline:auto}
+header{text-align:center;padding:26px 10px 18px}header .flower{font-size:42px}h1{font-size:25px;margin:8px 0 5px}.muted{color:#887985;font-size:14px}
+.card{background:white;border:1px solid #f0dce6;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #6d3b5510}
+.progress{height:9px;background:#f4e8ee;border-radius:20px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:#bd7897;transition:width .2s}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.days button{padding:10px 2px;border:1px solid #ead8e1;border-radius:11px;background:#fff;font-size:14px}.days button.active{background:#f4dce7;border-color:#bd7897;font-weight:700}
+button{font:inherit;cursor:pointer}.task{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid #f3e9ee;font-size:15px;line-height:1.4}.task:last-child{border:0}.task input{width:20px;height:20px;accent-color:#a65f80;flex-shrink:0}
+.timer{text-align:center;background:#fff5f9;border-radius:14px;padding:15px;margin-top:12px}.clock{font-size:35px;font-weight:700;margin:9px}
+.action{border:0;border-radius:12px;background:#a65f80;color:white;padding:13px 16px;width:100%;font-weight:650;margin-top:9px}.secondary{background:#f5e6ed;color:#583c4b}
+textarea{width:100%;border:1px solid #ead8e1;border-radius:12px;padding:12px;font:inherit;resize:vertical;background:#fffafd}
+footer{text-align:center;color:#887985;font-size:12px;padding:14px 5px 28px}
+</style>
+</head>
+<body>
+<header><div class="flower">🌸</div><h1>Moje 21 Dni</h1><div class="muted">Spokój • Akceptacja • Nowe nawyki</div></header>
+<section class="card">
+ <div style="display:flex;justify-content:space-between;align-items:center"><b>Twój postęp</b><strong id="pct">0%</strong></div>
+ <div class="progress"><div class="bar" id="bar"></div></div><p class="muted" id="count">0 z 21 dni ukończonych</p>
+</section>
+<section class="card"><b>Wybierz dzień</b><div class="days" id="days" style="margin-top:12px"></div></section>
+<section class="card">
+ <div class="muted" id="phase">ETAP 1 • USPOKOJENIE UMYSŁU</div>
+ <h2 id="dayTitle" style="margin:7px 0">Dzień 1 🌱</h2><p class="muted" id="desc">Uczymy się spokoju i życzliwości dla ciała.</p>
+ <div id="tasks"></div>
+ <div class="timer"><b>Ćwiczenie oddechowe</b><div class="clock" id="clock">03:00</div><div class="muted">Wdychaj przez 4 sekundy, wydychaj przez 6.</div><button class="action" id="timerBtn">Rozpocznij 3 minuty</button><button class="action secondary" id="resetBtn">Zresetuj czas</button></div>
+ <label for="note" style="display:block;font-weight:650;margin:17px 0 8px">Moje myśli po treningu</label><textarea id="note" rows="3" placeholder="Jak się dziś czuję?"></textarea><button class="action secondary" id="save">Zapisz notatkę</button><div class="muted" id="saved" style="margin-top:7px"></div>
+</section>
+<button class="action" id="complete">✓ Zakończ dzisiejszy trening</button><button class="action secondary" id="next">Przejdź do następnego dnia →</button>
+<footer>Ten trening pomaga budować spokojniejsze nawyki myślowe. Nie gwarantuje zmiany zapachu ciała i nie zastępuje konsultacji lekarskiej.</footer>
+<script>
+const phases=[
+{title:'ETAP 1 • USPOKOJENIE UMYSŁU',desc:'Uczymy się spokoju i życzliwości dla ciała.',tasks:['Wyobrażaj sobie siebie spokojną przez 3 minuty.','Oddychaj powoli przez 3 minuty.','Powiedz sobie: Moje ciało zasługuje na miłość.','Zrób jedną przyjemną rzecz dla siebie.']},
+{title:'ETAP 2 • NOWE NAWYKI',desc:'Ćwiczymy nowe reakcje i kierowanie uwagi.',tasks:['Wyobraź sobie siebie szczęśliwą i spokojną.','Zauważ swoje myśli bez oceniania.','Powiedz sobie: Myśli nie są faktami.','Skieruj uwagę na coś przyjemnego wokół siebie.']},
+{title:'ETAP 3 • AKCEPTACJA',desc:'Budujemy pewność siebie i życzliwość dla ciała.',tasks:['Wyobraź sobie spokojny dzień.','Podziękuj ciału za to, co dla Ciebie robi.','Powiedz sobie: Nie muszę być idealna.','Zrób coś, co sprawia Ci radość.']}
+];
+let state={day:1,done:[],checks:{},notes:{}};
+try{state={...state,...JSON.parse(localStorage.getItem('moje21-v1')||'{}')}}catch(e){}
+let seconds=180,interval=null;
+const $=id=>document.getElementById(id), save=()=>localStorage.setItem('moje21-v1',JSON.stringify(state));
+function phase(){return phases[state.day<=7?0:state.day<=14?1:2]}
+function render(){
+ $('days').innerHTML='';
+ for(let i=1;i<=21;i++){let b=document.createElement('button');b.textContent=state.done.includes(i)?'✓':i;b.className=state.day===i?'active':'';b.onclick=()=>{state.day=i;stopTimer();render()};$('days').append(b)}
+ $('pct').textContent=Math.round(state.done.length/21*100)+'%';$('bar').style.width=(state.done.length/21*100)+'%';$('count').textContent=state.done.length+' z 21 dni ukończonych';
+ let p=phase();$('phase').textContent=p.title;$('dayTitle').textContent='Dzień '+state.day+' '+(state.day<=7?'🌱':state.day<=14?'🌿':'🌸');$('desc').textContent=p.desc;
+ $('tasks').innerHTML='';p.tasks.forEach((t,i)=>{let l=document.createElement('label');l.className='task';let c=document.createElement('input');c.type='checkbox';c.checked=!!state.checks[state.day+'-'+i];c.onchange=()=>{state.checks[state.day+'-'+i]=c.checked;save()};let s=document.createElement('span');s.textContent=t;l.append(c,s);$('tasks').append(l)});
+ $('note').value=state.notes[state.day]||'';$('complete').textContent=state.done.includes(state.day)?'✓ Dzień ukończony':'✓ Zakończ dzisiejszy trening';$('next').disabled=state.day===21;$('next').style.opacity=state.day===21?'.5':'1';save()
+}
+function stopTimer(){if(interval){clearInterval(interval);interval=null}$('timerBtn').textContent='Rozpocznij 3 minuty'}
+function clock(){ $('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
+$('timerBtn').onclick=()=>{if(interval){stopTimer();return}if(seconds<=0)seconds=180;$('timerBtn').textContent='Zatrzymaj';interval=setInterval(()=>{seconds--;clock();if(seconds<=0){stopTimer();$('timerBtn').textContent='Gotowe! ❤️'}},1000)};
+$('resetBtn').onclick=()=>{stopTimer();seconds=180;clock()};
+$('save').onclick=()=>{state.notes[state.day]=$('note').value;save();$('saved').textContent='Notatka zapisana.'};
+$('complete').onclick=()=>{if(!state.done.includes(state.day))state.done.push(state.day);render()};
+$('next').onclick=()=>{if(state.day<21){state.day++;stopTimer();render()}};
+render();clock();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+</script>
+</body></html>
