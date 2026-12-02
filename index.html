@@ -1,72 +1,115 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f8e8ee">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Moje 21 Dni">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dce8df"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Moje 21 Dni">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Moje 21 Dni</title>
 <style>
-:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#392d35;background:#fff8fb}
-*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);max-width:620px;margin-inline:auto}
-header{text-align:center;padding:26px 10px 18px}header .flower{font-size:42px}h1{font-size:25px;margin:8px 0 5px}.muted{color:#887985;font-size:14px}
-.card{background:white;border:1px solid #f0dce6;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #6d3b5510}
-.progress{height:9px;background:#f4e8ee;border-radius:20px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:#bd7897;transition:width .2s}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.days button{padding:10px 2px;border:1px solid #ead8e1;border-radius:11px;background:#fff;font-size:14px}.days button.active{background:#f4dce7;border-color:#bd7897;font-weight:700}
-button{font:inherit;cursor:pointer}.task{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid #f3e9ee;font-size:15px;line-height:1.4}.task:last-child{border:0}.task input{width:20px;height:20px;accent-color:#a65f80;flex-shrink:0}
-.timer{text-align:center;background:#fff5f9;border-radius:14px;padding:15px;margin-top:12px}.clock{font-size:35px;font-weight:700;margin:9px}
-.action{border:0;border-radius:12px;background:#a65f80;color:white;padding:13px 16px;width:100%;font-weight:650;margin-top:9px}.secondary{background:#f5e6ed;color:#583c4b}
-textarea{width:100%;border:1px solid #ead8e1;border-radius:12px;padding:12px;font:inherit;resize:vertical;background:#fffafd}
-footer{text-align:center;color:#887985;font-size:12px;padding:14px 5px 28px}
-</style>
-</head>
-<body>
-<header><div class="flower">🌸</div><h1>Moje 21 Dni</h1><div class="muted">Spokój • Akceptacja • Nowe nawyki</div></header>
-<section class="card">
- <div style="display:flex;justify-content:space-between;align-items:center"><b>Twój postęp</b><strong id="pct">0%</strong></div>
- <div class="progress"><div class="bar" id="bar"></div></div><p class="muted" id="count">0 z 21 dni ukończonych</p>
-</section>
-<section class="card"><b>Wybierz dzień</b><div class="days" id="days" style="margin-top:12px"></div></section>
-<section class="card">
- <div class="muted" id="phase">ETAP 1 • USPOKOJENIE UMYSŁU</div>
- <h2 id="dayTitle" style="margin:7px 0">Dzień 1 🌱</h2><p class="muted" id="desc">Uczymy się spokoju i życzliwości dla ciała.</p>
- <div id="tasks"></div>
- <div class="timer"><b>Ćwiczenie oddechowe</b><div class="clock" id="clock">03:00</div><div class="muted">Wdychaj przez 4 sekundy, wydychaj przez 6.</div><button class="action" id="timerBtn">Rozpocznij 3 minuty</button><button class="action secondary" id="resetBtn">Zresetuj czas</button></div>
- <label for="note" style="display:block;font-weight:650;margin:17px 0 8px">Moje myśli po treningu</label><textarea id="note" rows="3" placeholder="Jak się dziś czuję?"></textarea><button class="action secondary" id="save">Zapisz notatkę</button><div class="muted" id="saved" style="margin-top:7px"></div>
-</section>
-<button class="action" id="complete">✓ Zakończ dzisiejszy trening</button><button class="action secondary" id="next">Przejdź do następnego dnia →</button>
-<footer>Ten trening pomaga budować spokojniejsze nawyki myślowe. Nie gwarantuje zmiany zapachu ciała i nie zastępuje konsultacji lekarskiej.</footer>
+:root{--ink:#34443d;--panel:rgba(250,250,244,.78);--accent:#718d73;--glow:rgba(117,153,119,.35);--bg1:#dce8df;--bg2:#b8c9b7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:env(safe-area-inset-top) 15px env(safe-area-inset-bottom);font-family:system-ui,-apple-system,sans-serif;color:var(--ink);max-width:680px;margin:auto;overflow-x:hidden;background:linear-gradient(145deg,var(--bg1),var(--bg2));transition:background 1.2s}
+body:before,body:after{content:"";position:fixed;inset:-15%;z-index:-2;pointer-events:none;filter:blur(30px);background:radial-gradient(ellipse at 20% 55%,rgba(255,255,255,.55),transparent 35%),radial-gradient(ellipse at 75% 65%,var(--glow),transparent 42%);animation:drift 90s ease-in-out infinite alternate}
+body:after{z-index:-1;filter:blur(55px);opacity:.6;animation-duration:140s}
+@keyframes drift{from{transform:translate(-1%,1%) scale(1)}to{transform:translate(1%,-1%) scale(1.05)}}
+body[data-week="2"]{--ink:#3d4c52;--panel:rgba(255,250,243,.78);--accent:#6f9da2;--glow:rgba(101,166,177,.34);--bg1:#d7e8e9;--bg2:#b6d0d2}
+body[data-week="3"]{--ink:#494253;--panel:rgba(250,247,249,.8);--accent:#9483a7;--glow:rgba(170,139,174,.34);--bg1:#e5dfea;--bg2:#c9bfd1}
+.landscape{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 50%)}
+.hill{position:absolute;left:-20%;width:140%;height:38%;bottom:0;border-radius:50% 50% 0 0/30% 30% 0 0;background:linear-gradient(160deg,rgba(88,119,94,.25),rgba(62,92,74,.12));filter:blur(12px);animation:hill 150s ease-in-out infinite alternate}
+.hill.two{bottom:7%;opacity:.55;transform:scaleX(-1);animation-duration:190s}
+.fog{position:absolute;left:-30%;right:-30%;height:24%;bottom:18%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),rgba(255,255,255,.13),transparent);filter:blur(24px);animation:fog 190s linear infinite}
+@keyframes fog{from{transform:translateX(-15%)}to{transform:translateX(15%)}}
+@keyframes hill{from{transform:translateX(-1%) scaleY(1)}to{transform:translateX(1%) scaleY(1.03)}}
+body[data-week="2"] .hill{border-radius:50% 50% 0 0;background:linear-gradient(180deg,rgba(70,135,150,.26),rgba(57,118,138,.12));bottom:0;height:28%;animation:wave 18s ease-in-out infinite alternate}
+body[data-week="2"] .hill.two{bottom:4%;animation-duration:24s}
+body[data-week="2"] .fog{height:16%;bottom:28%;animation-duration:26s}
+.sun{display:none}body[data-week="2"] .sun{display:block;position:absolute;top:13%;right:18%;width:54px;height:54px;border-radius:50%;background:rgba(255,235,195,.62);filter:blur(4px);animation:sun 180s ease-in-out infinite alternate}
+@keyframes sun{from{transform:translate(-20px,14px)}to{transform:translate(20px,-12px)}}@keyframes wave{from{transform:translateX(-1.5%) scaleY(.98)}to{transform:translateX(1.5%) scaleY(1.03)}}
+header{text-align:center;padding:20px 8px 12px;position:relative}.top{position:absolute;right:4px;top:8px;text-align:right;font-size:12px;color:var(--ink);opacity:.8}.lotus{border:0;background:none;font-size:42px;filter:drop-shadow(0 5px 10px var(--glow));cursor:pointer;transition:filter .5s}.lotus:active{filter:drop-shadow(0 0 22px var(--accent))}h1{font-family:Georgia,serif;font-weight:500;margin:4px 0;font-size:28px}.muted{opacity:.72;font-size:13px}.panel{background:var(--panel);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.32);border-radius:23px;padding:15px;margin:12px 0;box-shadow:0 10px 28px var(--glow),0 3px 12px rgba(60,70,65,.06)}
+button{font:inherit;color:inherit;cursor:pointer}.weekbar{display:flex;justify-content:space-between;align-items:center;gap:8px}.pill{border:0;border-radius:30px;padding:10px 14px;background:color-mix(in srgb,var(--accent) 18%,white);box-shadow:0 7px 18px var(--glow)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;margin-top:12px}.day{aspect-ratio:1;border:0;border-radius:39% 61% 55% 45%/49% 39% 61% 51%;background:radial-gradient(circle at 28% 20%,rgba(255,255,255,.9),transparent 48%),color-mix(in srgb,var(--accent) 18%,#fff);box-shadow:5px 7px 15px var(--glow),inset 1px 2px 7px rgba(255,255,255,.65);font-size:14px;position:relative}.day:nth-child(3n){border-radius:57% 43% 38% 62%/42% 58% 42% 58%}.day:nth-child(4n){border-radius:44% 56% 63% 37%/58% 42% 58% 42%}.day.active{background:radial-gradient(circle at 28% 20%,rgba(255,255,255,.4),transparent 48%),var(--accent);color:white;box-shadow:0 0 0 5px var(--glow),0 9px 20px var(--glow)}
+.progress{height:8px;border-radius:9px;background:rgba(100,120,110,.13);overflow:hidden;margin:10px 0}.bar{height:100%;background:var(--accent);width:0;transition:width .3s}
+.task{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid rgba(120,130,120,.12)}.task:last-child{border:0}.task input{accent-color:var(--accent);width:19px;height:19px;margin-top:2px}.example{display:block;font-size:12px;opacity:.7;margin-top:5px;line-height:1.5}
+.action{border:0;border-radius:17px;padding:12px 15px;background:var(--accent);color:white;box-shadow:0 8px 20px var(--glow);margin:5px 0}.secondary{background:color-mix(in srgb,var(--accent) 15%,white);color:var(--ink)}
+input[type=time],input[type=text],textarea,select{font:inherit;padding:10px;border:1px solid rgba(100,120,110,.2);border-radius:12px;background:rgba(255,255,255,.6);color:var(--ink);max-width:100%}
+.row{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}.small{font-size:12px;opacity:.7}
+#quoteModal,#settings{display:none;position:fixed;inset:0;background:rgba(28,40,35,.32);z-index:5;padding:18px;align-items:center;justify-content:center}#quoteModal.show,#settings.show{display:flex}.modal{width:min(100%,520px);max-height:85vh;overflow:auto;background:var(--panel);backdrop-filter:blur(20px);border-radius:25px;padding:20px;box-shadow:0 20px 70px rgba(30,50,40,.2);animation:appear 1.8s ease both}@keyframes appear{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.quote{font:22px/1.45 Georgia,serif;text-align:center}.author{text-align:right;font-size:12px;opacity:.7;margin-top:12px}.drawer{margin-left:auto;width:min(100%,430px);height:100%;overflow:auto;background:var(--panel);backdrop-filter:blur(20px);border-radius:24px;padding:18px}
+.track{display:flex;align-items:center;gap:10px}.track button{border:0;background:color-mix(in srgb,var(--accent) 18%,white);border-radius:50%;width:42px;height:42px}
+#chatbox{min-height:90px;white-space:pre-wrap;font-size:14px}.notice{font-size:12px;opacity:.7;line-height:1.5}
+</style></head>
+<body data-week="1"><div class="landscape"><div class="hill"></div><div class="hill two"></div><div class="fog"></div><div class="sun"></div></div>
+<header><div class="top" id="datetime"></div><button class="lotus" id="lotus" aria-label="Sentencja dnia">❀</button><h1>Moje 21 Dni</h1><div class="muted" id="subtitle">Spokój • Akceptacja • Nowe nawyki</div></header>
+<main>
+<div class="panel weekbar"><div><b id="weekname">Tydzień 1 • Uspokojenie umysłu</b><div class="small" id="weekdesc">Zwolnij i złap oddech</div></div><button class="pill" id="settingsBtn">⚙ Ustawienia</button></div>
+<div class="panel"><div class="row"><b id="progressTitle">Twój postęp</b><b id="pct">0%</b></div><div class="progress"><div class="bar" id="bar"></div></div><div class="small" id="count">0 z 21 dni ukończonych</div></div>
+<div class="panel"><b id="choose">Wybierz dzień</b><div class="days" id="days"></div></div>
+<div class="panel"><div class="small" id="phase">ETAP 1</div><h2 id="dayTitle">Dzień 1</h2><p class="muted" id="desc"></p><div id="tasks"></div>
+<div class="panel"><b>Oddech • 3 minuty</b><div class="row"><strong id="clock" style="font-size:30px">03:00</strong><button class="action" id="timerBtn">Start</button></div></div>
+<label><b>Moje refleksje</b><textarea id="note" rows="3" style="width:100%;margin-top:8px" placeholder="Zapisz swoje myśli..."></textarea></label><button class="action secondary" id="saveNote">Zapisz notatkę</button>
+</div>
+<div class="panel"><div class="row"><b>Muzyka dnia</b><span class="small" id="trackName">Utwór 1 • Cicha dolina</span></div><div class="track"><button id="prev">◀</button><button id="play">▶</button><button id="nextTrack">▶|</button><input id="volume" type="range" min="0" max="1" step=".01" value=".22" style="flex:1"></div><div class="notice">21 autorskich, generowanych instrumentalnych pejzaży dźwiękowych. Odtwarzanie rozpoczyna się po Twoim kliknięciu.</div></div>
+<div class="panel"><b>Twoje sezony</b><div class="row"><button class="action" id="newSeason">＋ Nowy sezon</button><button class="action secondary" id="archiveBtn">Archiwum</button></div><div id="seasonList" class="small"></div></div>
+<div class="panel"><b>Jestem obok</b><p class="muted">Przestrzeń do spokojnej rozmowy, refleksji i porządkowania myśli.</p><button class="action secondary" id="chatBtn">Otwórz rozmowę</button><div id="chatbox" class="notice">Połączenie z usługą AI wymaga skonfigurowania bezpiecznego serwera i klucza API. Ta wersja nie wysyła Twoich wiadomości do żadnego modelu.</div></div>
+</main>
+<div id="quoteModal"><div class="modal"><div class="row"><b>Chwila refleksji</b><button class="pill" id="closeQuote">Zamknij</button></div><p class="quote" id="quoteText"></p><div class="author" id="quoteAuthor"></div></div></div>
+<div id="settings"><div class="drawer"><div class="row"><h2>Ustawienia</h2><button class="pill" id="closeSettings">Zamknij</button></div>
+<label>Język / Language <select id="lang"><option value="pl">Polski</option><option value="en">English</option></select></label>
+<h3>Przypomnienia</h3><p class="notice">Ustaw dowolną godzinę i minutę dla każdego dnia. Zapis harmonogramu działa lokalnie; rzeczywiste powiadomienia na iPhonie wymagają osobnej usługi Web Push i zgody systemowej.</p><div id="reminders"></div>
+<h3>Animacje</h3><label><input type="checkbox" id="animations" checked> Włącz subtelne animacje tła</label>
+<h3>Informacje</h3><p class="notice">Postęp, notatki, sezony i harmonogram są przechowywane lokalnie na tym urządzeniu. Zrób kopię danych przed zmianą urządzenia.</p>
+</div></div>
 <script>
-const phases=[
-{title:'ETAP 1 • USPOKOJENIE UMYSŁU',desc:'Uczymy się spokoju i życzliwości dla ciała.',tasks:['Wyobrażaj sobie siebie spokojną przez 3 minuty.','Oddychaj powoli przez 3 minuty.','Powiedz sobie: Moje ciało zasługuje na miłość.','Zrób jedną przyjemną rzecz dla siebie.']},
-{title:'ETAP 2 • NOWE NAWYKI',desc:'Ćwiczymy nowe reakcje i kierowanie uwagi.',tasks:['Wyobraź sobie siebie szczęśliwą i spokojną.','Zauważ swoje myśli bez oceniania.','Powiedz sobie: Myśli nie są faktami.','Skieruj uwagę na coś przyjemnego wokół siebie.']},
-{title:'ETAP 3 • AKCEPTACJA',desc:'Budujemy pewność siebie i życzliwość dla ciała.',tasks:['Wyobraź sobie spokojny dzień.','Podziękuj ciału za to, co dla Ciebie robi.','Powiedz sobie: Nie muszę być idealna.','Zrób coś, co sprawia Ci radość.']}
+const $=id=>document.getElementById(id);
+const weekNames=['Uspokojenie umysłu','Akceptacja siebie','Nowe nawyki'];
+const weekDesc=['Zwolnij i złap oddech','Przyjmij siebie z życzliwością','Utrwalaj małe, dobre kroki'];
+const data=[
+['Wyobraź sobie, że siedzisz w cichym miejscu. Czujesz stabilne podparcie, rozluźniasz ramiona i spokojnie oddychasz.','Mogę zwolnić. W tej chwili jestem bezpieczny.','Wypij ulubioną herbatę; posłuchaj muzyki; wyjdź na krótki spacer.'],
+['Wyobraź sobie spokojny poranek. Nie musisz się spieszyć. Patrzysz na drzewa poruszane lekkim wiatrem.','Mam prawo do spokoju i własnego tempa.','Weź ciepły prysznic; zrób smaczne śniadanie; przeczytaj kilka stron książki.'],
+['Wyobraź sobie, że idziesz ścieżką wśród zieleni. Każdy wydech pomaga rozluźnić ciało.','Z każdym spokojnym wydechem daję sobie więcej przestrzeni.','Posłuchaj natury; delikatnie się porozciągaj; usiądź na świeżym powietrzu.'],
+['Wyobraź sobie fale zbliżające się do brzegu i odpływające. Obserwujesz ich spokojny rytm.','Nie muszę wszystkiego kontrolować. Mogę odpocząć.','Przygotuj ulubiony posiłek; obejrzyj coś zabawnego; zrób przerwę od telefonu.'],
+['Wyobraź sobie ciepłe światło i rozluźniające się barki, dłonie oraz szczękę.','Traktuję siebie z cierpliwością i życzliwością.','Nałóż balsam; posłuchaj muzyki; ułatw sobie jutrzejszy poranek.'],
+['Wyobraź sobie ławkę z widokiem na dolinę. Masz czas tylko dla siebie.','Zasługuję na odpoczynek, nawet jeśli nie wszystko jest zrobione.','Idź na spacer; zadzwoń do bliskiej osoby; odpocznij z ulubioną poduszką.'],
+['Wyobraź sobie koniec spokojnego dnia i zauważ jedną dobrą chwilę.','Potrafię budować swój spokój krok po kroku.','Weź kąpiel; przygotuj spokojny wieczór; zapisz trzy miłe rzeczy.']
 ];
-let state={day:1,done:[],checks:{},notes:{}};
-try{state={...state,...JSON.parse(localStorage.getItem('moje21-v1')||'{}')}}catch(e){}
-let seconds=180,interval=null;
-const $=id=>document.getElementById(id), save=()=>localStorage.setItem('moje21-v1',JSON.stringify(state));
-function phase(){return phases[state.day<=7?0:state.day<=14?1:2]}
-function render(){
- $('days').innerHTML='';
- for(let i=1;i<=21;i++){let b=document.createElement('button');b.textContent=state.done.includes(i)?'✓':i;b.className=state.day===i?'active':'';b.onclick=()=>{state.day=i;stopTimer();render()};$('days').append(b)}
- $('pct').textContent=Math.round(state.done.length/21*100)+'%';$('bar').style.width=(state.done.length/21*100)+'%';$('count').textContent=state.done.length+' z 21 dni ukończonych';
- let p=phase();$('phase').textContent=p.title;$('dayTitle').textContent='Dzień '+state.day+' '+(state.day<=7?'🌱':state.day<=14?'🌿':'🌸');$('desc').textContent=p.desc;
- $('tasks').innerHTML='';p.tasks.forEach((t,i)=>{let l=document.createElement('label');l.className='task';let c=document.createElement('input');c.type='checkbox';c.checked=!!state.checks[state.day+'-'+i];c.onchange=()=>{state.checks[state.day+'-'+i]=c.checked;save()};let s=document.createElement('span');s.textContent=t;l.append(c,s);$('tasks').append(l)});
- $('note').value=state.notes[state.day]||'';$('complete').textContent=state.done.includes(state.day)?'✓ Dzień ukończony':'✓ Zakończ dzisiejszy trening';$('next').disabled=state.day===21;$('next').style.opacity=state.day===21?'.5':'1';save()
-}
-function stopTimer(){if(interval){clearInterval(interval);interval=null}$('timerBtn').textContent='Rozpocznij 3 minuty'}
-function clock(){ $('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
-$('timerBtn').onclick=()=>{if(interval){stopTimer();return}if(seconds<=0)seconds=180;$('timerBtn').textContent='Zatrzymaj';interval=setInterval(()=>{seconds--;clock();if(seconds<=0){stopTimer();$('timerBtn').textContent='Gotowe! ❤️'}},1000)};
-$('resetBtn').onclick=()=>{stopTimer();seconds=180;clock()};
-$('save').onclick=()=>{state.notes[state.day]=$('note').value;save();$('saved').textContent='Notatka zapisana.'};
-$('complete').onclick=()=>{if(!state.done.includes(state.day))state.done.push(state.day);render()};
-$('next').onclick=()=>{if(state.day<21){state.day++;stopTimer();render()}};
-render();clock();
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
-</script>
-</body></html>
+const phases=[
+['Uspokojenie umysłu','Uczysz się spokoju i życzliwości wobec siebie.',['Wyobraź sobie siebie spokojnego przez 3 minuty.','Oddychaj powoli przez 3 minuty.','Powiedz sobie dzisiejszą afirmację.','Wybierz jedną przyjemną rzecz dla siebie.']],
+['Akceptacja siebie','Ćwiczysz życzliwość i przyjmowanie emocji.',['Zauważ emocje bez oceniania.','Przypomnij sobie coś, co w sobie cenisz.','Powiedz sobie coś wspierającego.','Zrób coś dobrego dla siebie.']],
+['Nowe nawyki','Utrwalasz małe kroki i świadome wybory.',['Wyobraź sobie spokojną reakcję w trudnej sytuacji.','Wybierz jeden mały krok na dziś.','Powtórz afirmację wspierającą zmianę.','Zaplanuj przyjemną chwilę dla siebie.']]
+];
+const quotes=[
+['Natura nie spieszy się, a jednak wszystko zostaje dokonane.','Laozi • sentencja przypisywana'],
+['Nie rzeczy nas niepokoją, lecz nasze sądy o rzeczach.','Epiktet • parafraza myśli'],
+['Nie mamy mało czasu, lecz wiele go tracimy.','Seneka • parafraza'],
+['Szczęście zależy od jakości twoich myśli.','Marek Aureliusz • parafraza'],
+['Wczoraj byłem sprytny, więc chciałem zmienić świat; dziś jestem mądry, więc zmieniam siebie.','Rumi • przypisywane, autentyczność niepewna'],
+['Wielka podróż zaczyna się od małego kroku.','Laozi • parafraza'],
+['Cisza jest źródłem wielkiej siły.','Laozi • przypisywane']
+];
+for(let i=0;i<293;i++){let themes=['Spokój zaczyna się od uważnego oddechu.','Pozwól myślom przepływać, nie musisz za nimi podążać.','Mały krok wykonany dziś ma większą wartość niż wielki plan odkładany na jutro.','Życzliwość wobec siebie jest praktyką, nie nagrodą.','Nie wszystko wymaga twojej reakcji.'];quotes.push([themes[i%5],['Refleksja inspirowana taoizmem','Refleksja inspirowana stoicyzmem','Współczesna refleksja inspirowana Rumi'][i%3]])}
+let state={day:1,done:[],checks:{},notes:{},seasons:[],activeSeason:'Pierwszy sezon',reminders:Array(7).fill(null),lang:'pl',quoteIndex:-1,track:1};
+try{state={...state,...JSON.parse(localStorage.getItem('moje21-final')||'{}')}}catch(e){}
+function save(){localStorage.setItem('moje21-final',JSON.stringify(state))}
+function wk(){return state.day<=7?1:state.day<=14?2:3}
+function theme(){document.body.dataset.week=wk();$('weekname').textContent=`Tydzień ${wk()} • ${weekNames[wk()-1]}`;$('weekdesc').textContent=weekDesc[wk()-1]}
+function render(){theme();$('days').innerHTML='';for(let i=1;i<=21;i++){let b=document.createElement('button');b.className='day'+(state.day===i?' active':'');b.textContent=state.done.includes(i)?'✓':i;b.onclick=()=>{state.day=i;render()};$('days').append(b)}
+$('pct').textContent=Math.round(state.done.length/21*100)+'%';$('bar').style.width=(state.done.length/21*100)+'%';$('count').textContent=`${state.done.length} z 21 dni ukończonych`;
+let p=phases[wk()-1],d=data[(state.day-1)%7];$('phase').textContent=p[0];$('dayTitle').textContent=`Dzień ${state.day}`;$('desc').textContent=p[1];$('tasks').innerHTML='';
+p[2].forEach((t,i)=>{let l=document.createElement('label');l.className='task';let c=document.createElement('input');c.type='checkbox';c.checked=!!state.checks[state.day+'-'+i];c.onchange=()=>{state.checks[state.day+'-'+i]=c.checked;save()};let s=document.createElement('span');s.textContent=t;let ex=document.createElement('small');ex.className='example';ex.textContent=i===0?d[0]:i===2?d[1]:i===3?d[2]:'';s.append(ex);l.append(c,s);$('tasks').append(l)});
+$('note').value=state.notes[state.day]||'';save();renderSeasons()}
+function renderSeasons(){$('seasonList').textContent=state.activeSeason+' • aktywny'}
+$('saveNote').onclick=()=>{state.notes[state.day]=$('note').value;save();alert('Notatka zapisana')};
+$('newSeason').onclick=()=>{let n=prompt('Nazwa nowego sezonu:','Nowy sezon');if(!n)return;state.seasons.push({name:state.activeSeason,day:state.day,done:state.done,checks:state.checks,notes:state.notes,archived:true});state.activeSeason=n;state.day=1;state.done=[];state.checks={};state.notes={};render();save()};
+$('archiveBtn').onclick=()=>{alert(state.seasons.length?state.seasons.map((s,i)=>`${i+1}. ${s.name} — ${s.done.length}/21 dni`).join('\\n'):'Archiwum jest jeszcze puste.')};
+$('lotus').onclick=()=>{let i;do{i=Math.floor(Math.random()*quotes.length)}while(i===state.quoteIndex);state.quoteIndex=i;$('quoteText').textContent='„'+quotes[i][0]+'”';$('quoteAuthor').textContent='— '+quotes[i][1];$('quoteModal').classList.add('show')};
+$('closeQuote').onclick=()=>$('quoteModal').classList.remove('show');$('settingsBtn').onclick=()=>$('settings').classList.add('show');$('closeSettings').onclick=()=>$('settings').classList.remove('show');
+$('lang').value=state.lang;$('lang').onchange=e=>{state.lang=e.target.value;save();alert(state.lang==='en'?'Language preference saved. Some content remains in Polish in this preview.':'Zapisano język polski.');};
+const days=['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'];$('reminders').innerHTML=days.map((d,i)=>`<div class="row" style="padding:6px 0"><label><input type="checkbox" id="r${i}"> ${d}</label><input type="time" id="t${i}" value="09:00"></div>`).join('');
+days.forEach((d,i)=>{if(state.reminders[i]){$('r'+i).checked=state.reminders[i].on;$('t'+i).value=state.reminders[i].time}['r'+i,'t'+i].forEach(id=>$(id).onchange=()=>{state.reminders[i]={on:$('r'+i).checked,time:$('t'+i).value};save()})});
+$('animations').onchange=e=>{document.body.classList.toggle('noanim',!e.target.checked);save()};
+let audioCtx=null,osc=[],playing=false;function startSound(){let AC=window.AudioContext||window.webkitAudioContext;if(!AC){alert('Ta przeglądarka nie obsługuje audio.');return}audioCtx=audioCtx||new AC();audioCtx.resume();osc.forEach(o=>{try{o.stop()}catch(e){}});osc=[];let base=110+state.track*3;[1,1.5,2,2.5].forEach((m,j)=>{let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=j%2?'sine':'triangle';o.frequency.value=base*m;g.gain.value=(.012/(j+1))*Number($('volume').value);o.connect(g);g.connect(audioCtx.destination);o.start();osc.push(o)});playing=true;$('play').textContent='Ⅱ';$('trackName').textContent=`Utwór ${state.track} • pejzaż akustyczny ${state.track}`;}
+function stopSound(){osc.forEach(o=>{try{o.stop()}catch(e){}});osc=[];playing=false;$('play').textContent='▶'}
+$('play').onclick=()=>playing?stopSound():startSound();$('prev').onclick=()=>{state.track=state.track===1?21:state.track-1;save();if(playing)startSound();else $('trackName').textContent=`Utwór ${state.track} • pejzaż akustyczny`};$('nextTrack').onclick=()=>{state.track=state.track%21+1;save();if(playing)startSound();else $('trackName').textContent=`Utwór ${state.track} • pejzaż akustyczny`};$('volume').oninput=()=>{if(playing)startSound()};
+let secs=180,timer=null;function showClock(){$('clock').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')}$('timerBtn').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('timerBtn').textContent='Start';return}timer=setInterval(()=>{secs--;showClock();if(secs<=0){clearInterval(timer);timer=null;$('timerBtn').textContent='Gotowe'}},1000);$('timerBtn').textContent='Pauza'};
+$('chatBtn').onclick=()=>alert('Sekcja „Jestem obok” jest przygotowana wizualnie. Do prawdziwej rozmowy AI potrzebny jest bezpieczny serwer pośredniczący z podłączonym modelem.');setInterval(()=>{$('datetime').textContent=new Date().toLocaleString(state.lang==='en'?'en-GB':'pl-PL',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})},1000);
+render();showClock();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+</script></body></html>

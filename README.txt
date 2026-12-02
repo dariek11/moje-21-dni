@@ -1,18 +1,4 @@
-MOJE 21 DNI – APLIKACJA NA IPHONE'A
-
-Pliki:
-- index.html – aplikacja
-- manifest.json – ustawienia instalacji
-- service-worker.js – działanie offline
-- ikony PNG
-
-JAK ZAINSTALOWAĆ NA IPHONIE
-1. Umieść zawartość tego folderu na hostingu obsługującym HTTPS (np. GitHub Pages).
-2. Otwórz otrzymany adres strony w Safari na iPhonie.
-3. Naciśnij Udostępnij.
-4. Wybierz „Dodaj do ekranu początkowego”.
-5. Potwierdź „Dodaj”.
-
-Dane treningu są zapisywane lokalnie w przeglądarce/na urządzeniu. Nie czyść danych Safari, jeśli chcesz zachować postępy.
-
-Uwaga: iOS wymaga HTTPS dla instalacji i działania offline. Aplikacja nie zmienia biologicznie zapachu ciała; ćwiczenia służą spokojniejszym nawykom myślowym.
+Moje 21 Dni — wersja rozszerzona
+Wgraj wszystkie pliki do katalogu głównego repozytorium GitHub Pages, zastępując poprzednie.
+Funkcje lokalne: 3 tematy tygodni, animowane tła CSS, data i godzina, cytaty/refleksje, notatki, postęp, sezon, archiwum podstawowe, harmonogram przypomnień (zapis ustawień), generator ambientu WebAudio.
+Ograniczenia: harmonogram nie wysyła jeszcze powiadomień systemowych iPhone'a. Wymaga serwera Web Push i konfiguracji push. Sekcja Jestem obok jest przygotowana jako interfejs; wymaga bezpiecznego backendu AI. Pula sentencji zawiera refleksje i parafrazy, nie 300 zweryfikowanych cytatów historycznych. Audio jest generowane syntetycznie, nie są to 21 nagranych piosenek.
