@@ -109,7 +109,31 @@ let audioCtx=null,osc=[],playing=false;function startSound(){let AC=window.Audio
 function stopSound(){osc.forEach(o=>{try{o.stop()}catch(e){}});osc=[];playing=false;$('play').textContent='▶'}
 $('play').onclick=()=>playing?stopSound():startSound();$('prev').onclick=()=>{state.track=state.track===1?21:state.track-1;save();if(playing)startSound();else $('trackName').textContent=`Utwór ${state.track} • pejzaż akustyczny`};$('nextTrack').onclick=()=>{state.track=state.track%21+1;save();if(playing)startSound();else $('trackName').textContent=`Utwór ${state.track} • pejzaż akustyczny`};$('volume').oninput=()=>{if(playing)startSound()};
 let secs=180,timer=null;function showClock(){$('clock').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')}$('timerBtn').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('timerBtn').textContent='Start';return}timer=setInterval(()=>{secs--;showClock();if(secs<=0){clearInterval(timer);timer=null;$('timerBtn').textContent='Gotowe'}},1000);$('timerBtn').textContent='Pauza'};
-$('chatBtn').onclick=()=>alert('Sekcja „Jestem obok” jest przygotowana wizualnie. Do prawdziwej rozmowy AI potrzebny jest bezpieczny serwer pośredniczący z podłączonym modelem.');setInterval(()=>{$('datetime').textContent=new Date().toLocaleString(state.lang==='en'?'en-GB':'pl-PL',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})},1000);
+
+$('chatBtn').onclick = async () => {
+  const question = prompt('Jestem obok. O czym chciałbyś porozmawiać?');
+  if (!question || !question.trim()) return;
+
+  try {
+    const response = await fetch('https://jestem-obok-backend.onrender.com/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: question.trim() }]
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Nie udało się uzyskać odpowiedzi.');
+    }
+
+    alert('Jestem obok:\n\n' + data.reply);
+  } catch (error) {
+    alert('Nie udało się połączyć z rozmową: ' + error.message);
+  }
+};
 render();showClock();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
 </script></body></html>
